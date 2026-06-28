@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Histórico — Fast Food Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar('historico')}"></div>
+
+    <main class="main">
+        <div class="page-header">
+            <div>
+                <div class="eyebrow">Balcão</div>
+                <h1>Histórico de hoje</h1>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="flex-between">
+                <h2 class="mt-0">Pedidos de hoje</h2>
+                <form method="get" th:action="@{/historico}" class="flex-row">
+                    <select name="estado" onchange="this.form.submit()" style="width:auto;">
+                        <option value="Todos">Todos os estados</option>
+                        <option value="Em preparo" th:selected="${estadoFiltro == 'Em preparo'}">Em preparo</option>
+                        <option value="Entregue" th:selected="${estadoFiltro == 'Entregue'}">Entregue</option>
+                        <option value="Cancelado" th:selected="${estadoFiltro == 'Cancelado'}">Cancelado</option>
+                    </select>
+                </form>
+            </div>
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Cliente</th>
+                    <th>Produto</th>
+                    <th class="num">Qtd</th>
+                    <th class="num">Total</th>
+                    <th>Estado</th>
+                    <th>Hora</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${historico}">
+                    <td th:text="${p.id}">1</td>
+                    <td th:text="${p.cliente}">Cliente</td>
+                    <td th:text="${p.produto}">Produto</td>
+                    <td class="num" th:text="${p.qtd}">1</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(p.total, 1, 2)} + ' MT'">0.00 MT</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${p.estado.name() == 'ENTREGUE' ? 'badge--entregue' : (p.estado.name() == 'CANCELADO' ? 'badge--cancelado' : 'badge--preparo')}"
+                              th:text="${p.estadoString}">Em preparo</span>
+                    </td>
+                    <td th:text="${#temporals.format(p.dataHora, 'HH:mm')}">00:00</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(historico)}">
+                    <td colspan="7" class="muted">Nenhum pedido encontrado.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+</body>
+</html>

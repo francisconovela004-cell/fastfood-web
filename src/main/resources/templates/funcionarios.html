@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Funcionários — Fast Food Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar('funcionarios')}"></div>
+
+    <main class="main">
+        <div class="page-header">
+            <div>
+                <div class="eyebrow">Equipa</div>
+                <h1>Funcionários</h1>
+            </div>
+        </div>
+
+        <div class="alert alert--error" th:if="${erro != null}" th:text="${erro}"></div>
+
+        <div class="grid grid--2col">
+            <div class="card">
+                <h2 class="mt-0">Novo funcionário</h2>
+                <form method="post" th:action="@{/funcionarios}" th:object="${funcionario}" class="stack">
+                    <div class="field">
+                        <label for="nome">Nome completo</label>
+                        <input type="text" id="nome" th:field="*{nome}" required>
+                    </div>
+                    <div class="field">
+                        <label for="utilizador">Utilizador</label>
+                        <input type="text" id="utilizador" th:field="*{utilizador}" required>
+                    </div>
+                    <div class="field">
+                        <label for="password">Password inicial</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                    <div class="field">
+                        <label for="perfil">Perfil</label>
+                        <select id="perfil" th:field="*{perfil}">
+                            <option value="operador">Operador</option>
+                            <option value="admin">Administrador</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn--flame">Criar funcionário</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2 class="mt-0">Equipa atual</h2>
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Utilizador</th>
+                        <th>Perfil</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="f : ${funcionarios}">
+                        <td th:text="${f.nome}">Nome</td>
+                        <td th:text="${f.utilizador}">user</td>
+                        <td><span class="badge badge--preparo" th:text="${f.perfil}">operador</span></td>
+                        <td>
+                            <form th:action="@{/funcionarios/{id}/eliminar(id=${f.id})}" method="post" onsubmit="return confirm('Eliminar este funcionário?');">
+                                <button type="submit" class="btn btn--danger btn--small">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(funcionarios)}">
+                        <td colspan="4" class="muted">Nenhum funcionário registado.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="mt-0">Registo de entradas/saídas</h2>
+            <table>
+                <thead>
+                <tr>
+                    <th>Funcionário</th>
+                    <th>Ação</th>
+                    <th>Data/Hora</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="log : ${logs}">
+                    <td th:text="${log.funcionarioNome}">Nome</td>
+                    <td th:text="${log.accao}">LOGIN</td>
+                    <td th:text="${#temporals.format(log.dataHora, 'dd/MM/yyyy HH:mm')}">00:00</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(logs)}">
+                    <td colspan="3" class="muted">Sem registos.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+</body>
+</html>

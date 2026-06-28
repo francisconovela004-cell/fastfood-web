@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<div th:fragment="sidebar(active)" class="sidebar">
+    <div class="sidebar__brand">FAST<span>FOOD</span></div>
+    <div class="sidebar__ticket" th:text="${'TICKET #' + (#dates.createNow().getTime() % 9000 + 1000)}">TICKET #0001</div>
+    <nav>
+        <a href="/dashboard" th:classappend="${active == 'dashboard' ? 'active' : ''}">Painel</a>
+        <a href="/pedidos" th:classappend="${active == 'pedidos' ? 'active' : ''}">Pedidos</a>
+        <a href="/historico" th:classappend="${active == 'historico' ? 'active' : ''}">Histórico</a>
+        <a href="/produtos" th:classappend="${active == 'produtos' ? 'active' : ''}">Produtos</a>
+        <a href="/funcionarios" th:classappend="${active == 'funcionarios' ? 'active' : ''}"
+           sec:authorize="hasRole('ADMIN')">Funcionários</a>
+        <a href="/relatorios" th:classappend="${active == 'relatorios' ? 'active' : ''}"
+           sec:authorize="hasRole('ADMIN')">Relatórios</a>
+    </nav>
+    <div class="sidebar__user" th:if="${utilizadorAtual != null}">
+        <strong th:text="${utilizadorAtual.nome}">Nome</strong>
+        <span th:text="${utilizadorAtual.perfil}">perfil</span>
+        <form method="post" th:action="@{/logout}" style="display:inline">
+            <button type="submit" class="sidebar__logout" style="background:none;border:none;cursor:pointer;padding:0;font-family:inherit;">Sair</button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

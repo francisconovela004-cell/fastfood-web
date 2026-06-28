@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Produtos — Fast Food Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar('produtos')}"></div>
+
+    <main class="main">
+        <div class="page-header">
+            <div>
+                <div class="eyebrow">Cardápio</div>
+                <h1>Produtos</h1>
+            </div>
+        </div>
+
+        <div class="grid grid--2col">
+            <div class="card">
+                <h2 class="mt-0" th:text="${produto.id == null ? 'Novo produto' : 'Editar produto'}">Novo produto</h2>
+                <form method="post" th:action="@{/produtos}" th:object="${produto}" class="stack">
+                    <input type="hidden" th:field="*{id}">
+                    <div class="field">
+                        <label for="nome">Nome</label>
+                        <input type="text" id="nome" th:field="*{nome}" required>
+                    </div>
+                    <div class="field">
+                        <label for="categoria">Categoria</label>
+                        <input type="text" id="categoria" th:field="*{categoria}" placeholder="Lanche, Bebida, Acomp...">
+                    </div>
+                    <div class="field">
+                        <label for="preco">Preço (MT)</label>
+                        <input type="number" id="preco" step="0.01" min="0" th:field="*{preco}" required>
+                    </div>
+                    <div class="field">
+                        <label for="stock">Stock</label>
+                        <input type="number" id="stock" min="0" th:field="*{stock}" required>
+                    </div>
+                    <div class="field flex-row">
+                        <input type="checkbox" id="activo" th:field="*{activo}" style="width:auto;">
+                        <label for="activo" style="margin:0;">Produto ativo</label>
+                    </div>
+                    <button type="submit" class="btn btn--flame">Guardar produto</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2 class="mt-0">Cardápio atual</h2>
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Categoria</th>
+                        <th class="num">Preço</th>
+                        <th class="num">Stock</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${produtos}">
+                        <td th:text="${p.nome}">Nome</td>
+                        <td th:text="${p.categoria}">Categoria</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(p.preco, 1, 2)} + ' MT'">0.00 MT</td>
+                        <td class="num">
+                            <span th:text="${p.stock}">0</span>
+                            <span th:if="${p.stock <= 5}" class="badge badge--cancelado" style="margin-left:6px;">baixo</span>
+                        </td>
+                        <td class="flex-row">
+                            <a th:href="@{/produtos/{id}/editar(id=${p.id})}" class="btn btn--ghost btn--small">Editar</a>
+                            <form th:action="@{/produtos/{id}/eliminar(id=${p.id})}" method="post" onsubmit="return confirm('Eliminar este produto?');">
+                                <button type="submit" class="btn btn--danger btn--small">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(produtos)}">
+                        <td colspan="5" class="muted">Nenhum produto registado.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+</body>
+</html>

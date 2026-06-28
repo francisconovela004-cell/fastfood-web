@@ -1,0 +1,18 @@
+target/
+*.class
+*.jar
+*.war
+.idea/
+*.iml
+.vscode/
+.DS_Store
+HELP.md
+
+# Eclipse / STS
+.classpath
+.project
+.settings/
+bin/
+
+# Logs
+*.log

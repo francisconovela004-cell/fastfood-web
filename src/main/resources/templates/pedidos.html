@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Pedidos — Fast Food Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar('pedidos')}"></div>
+
+    <main class="main">
+        <div class="page-header">
+            <div>
+                <div class="eyebrow">Balcão</div>
+                <h1>Novo pedido</h1>
+            </div>
+        </div>
+
+        <div class="alert alert--ok" th:if="${param.checkout != null and param.checkout[0] == 'ok'}">
+            Pedido enviado para a cozinha — vai aparecer no Painel quando estiver pronto.
+        </div>
+        <div class="alert alert--error" th:if="${param.checkout != null and param.checkout[0] == 'erro'}">
+            Não foi possível concluir o pedido. Verifica o carrinho e tenta novamente.
+        </div>
+        <div class="alert alert--error" th:if="${erroCarrinho != null}" th:text="${erroCarrinho}"></div>
+
+        <div class="grid grid--2col">
+            <div class="card">
+                <h2 class="mt-0">Adicionar item</h2>
+                <form method="post" th:action="@{/pedidos/carrinho/adicionar}" class="stack" id="form-adicionar">
+                    <div class="field">
+                        <label for="produto">Produto</label>
+                        <select id="produto" name="produto" required>
+                            <option th:each="p : ${menu}"
+                                    th:value="${p.nome}"
+                                    th:attr="data-preco=${p.preco},data-stock=${p.stock}"
+                                    th:text="${p.nome}">
+                                Produto
+                            </option>
+                        </select>
+                        <div id="aviso-stock" class="muted" style="margin-top:6px; font-size:12px;"></div>
+                    </div>
+                    <div class="grid grid--2col" style="gap:14px;">
+                        <div class="field">
+                            <label for="qtd">Quantidade</label>
+                            <input type="number" id="qtd" name="qtd" min="1" max="99" value="1" required>
+                        </div>
+                        <div class="field">
+                            <label for="desconto">Desconto %</label>
+                            <input type="number" id="desconto" name="desconto" min="0" max="100" value="0">
+                        </div>
+                    </div>
+
+                    <div class="flex-between" id="preview-preco" style="font-family: var(--font-mono); font-size:16px; padding:10px 0; border-top:1px dashed var(--line); margin-top:4px;">
+                        <span class="muted">Subtotal deste item</span>
+                        <strong id="preview-subtotal">0.00 MT</strong>
+                    </div>
+
+                    <button type="submit" class="btn btn--flame" id="btn-adicionar">Adicionar ao carrinho</button>
+                </form>
+            </div>
+
+            <div class="card card--ticket">
+                <h2 class="mt-0">Carrinho</h2>
+                <form method="post" th:action="@{/pedidos/checkout}" class="stack">
+                    <div class="field">
+                        <label for="cliente">Cliente</label>
+                        <input type="text" id="cliente" name="cliente" placeholder="Nome do cliente" required>
+                    </div>
+
+                    <table style="margin-bottom:14px;">
+                        <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th class="num">Qtd</th>
+                            <th class="num">Desc%</th>
+                            <th class="num">Subtotal</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item, st : ${carrinho}">
+                            <td th:text="${item.produto}">Produto</td>
+                            <td class="num" th:text="${item.qtd}">1</td>
+                            <td class="num" th:text="${item.desconto} + '%'">0%</td>
+                            <td class="num" th:text="${#numbers.formatDecimal(item.subtotal, 1, 2)} + ' MT'">0.00 MT</td>
+                            <td>
+                                <form th:action="@{/pedidos/carrinho/remover/{i}(i=${st.index})}" method="post">
+                                    <button type="submit" class="btn btn--ghost btn--small">×</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(carrinho)}">
+                            <td colspan="5" class="muted">Carrinho vazio.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="flex-between" style="font-family: var(--font-mono); font-size:18px; margin-bottom:14px;">
+                        <strong>TOTAL</strong>
+                        <strong id="total-carrinho" th:text="${#numbers.formatDecimal(totalCarrinho, 1, 2)} + ' MT'" th:attr="data-total=${totalCarrinho}">0.00 MT</strong>
+                    </div>
+
+                    <div class="flex-row">
+                        <button type="submit" class="btn btn--basil" th:disabled="${#lists.isEmpty(carrinho)}">Finalizar pedido</button>
+                    </div>
+                </form>
+                <form th:if="${!#lists.isEmpty(carrinho)}" method="post" th:action="@{/pedidos/carrinho/limpar}" style="margin-top:8px;">
+                    <button type="submit" class="btn btn--ghost btn--small">Limpar carrinho</button>
+                </form>
+
+                <div th:if="${!#lists.isEmpty(carrinho)}" style="margin-top:18px; padding-top:16px; border-top:1px dashed var(--line);">
+                    <h3 class="mt-0" style="font-size:16px;">Calcular troco</h3>
+
+                    <div class="field">
+                        <label for="valor-pago">Valor pago pelo cliente (MT)</label>
+                        <input type="number" id="valor-pago" step="0.01" min="0" placeholder="0.00">
+                    </div>
+
+                    <div id="display-troco" style="background: var(--ink); border-radius:6px; padding:18px 20px; text-align:center;">
+                        <div style="font-family: var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:1.5px; color:rgba(255,255,255,0.55);">Troco a devolver</div>
+                        <div id="troco-valor" style="font-family: var(--font-mono); font-size:40px; font-weight:600; color: var(--paper); margin-top:4px;">0.00 MT</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    // ── Preview de preço/subtotal + validação de stock ao adicionar item ──
+    (function () {
+        var selectProduto = document.getElementById('produto');
+        var inputQtd = document.getElementById('qtd');
+        var inputDesconto = document.getElementById('desconto');
+        var previewSubtotal = document.getElementById('preview-subtotal');
+        var avisoStock = document.getElementById('aviso-stock');
+        var btnAdicionar = document.getElementById('btn-adicionar');
+
+        function atualizarPreview() {
+            var opt = selectProduto.options[selectProduto.selectedIndex];
+            var preco = opt ? parseFloat(opt.getAttribute('data-preco')) || 0 : 0;
+            var stock = opt ? parseInt(opt.getAttribute('data-stock'), 10) || 0 : 0;
+            var qtd = parseInt(inputQtd.value, 10) || 0;
+            var desconto = parseFloat(inputDesconto.value) || 0;
+            var subtotal = preco * qtd * (1 - desconto / 100);
+            previewSubtotal.textContent = subtotal.toFixed(2) + ' MT';
+
+            inputQtd.max = stock > 0 ? stock : 1;
+
+            if (qtd > stock) {
+                avisoStock.textContent = 'Só há ' + stock + ' unidades em stock.';
+                avisoStock.style.color = '#B3261E';
+                btnAdicionar.disabled = true;
+            } else {
+                avisoStock.textContent = stock + ' unidades disponíveis.';
+                avisoStock.style.color = '';
+                btnAdicionar.disabled = false;
+            }
+        }
+
+        selectProduto.addEventListener('change', atualizarPreview);
+        inputQtd.addEventListener('input', atualizarPreview);
+        inputDesconto.addEventListener('input', atualizarPreview);
+        atualizarPreview();
+    })();
+
+    // ── Calculadora de troco ───────────────────────────────────────────────
+    (function () {
+        var inputPago = document.getElementById('valor-pago');
+        var trocoValor = document.getElementById('troco-valor');
+        var displayTroco = document.getElementById('display-troco');
+        var totalEl = document.getElementById('total-carrinho');
+        if (!inputPago || !trocoValor || !totalEl) return;
+
+        var total = parseFloat(totalEl.getAttribute('data-total')) || 0;
+
+        function atualizarTroco() {
+            var pago = parseFloat(inputPago.value) || 0;
+            var troco = pago - total;
+            trocoValor.textContent = troco.toFixed(2) + ' MT';
+            displayTroco.style.background = troco < 0 ? '#B3261E' : 'var(--ink)';
+        }
+
+        inputPago.addEventListener('input', atualizarTroco);
+        atualizarTroco();
+    })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Relatórios — Fast Food Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar('relatorios')}"></div>
+
+    <main class="main">
+        <div class="page-header">
+            <div>
+                <div class="eyebrow">Análise</div>
+                <h1>Relatórios</h1>
+            </div>
+            <div class="flex-row">
+                <a th:href="@{/relatorios/exportar/historico}" class="btn btn--ghost btn--small">Exportar histórico (.txt)</a>
+                <a th:href="@{/relatorios/exportar/completo}" class="btn btn--ghost btn--small">Exportar relatório completo (.txt)</a>
+            </div>
+        </div>
+
+        <div class="grid grid--metrics" style="margin-bottom:24px;">
+            <div class="metric metric--flame">
+                <div class="metric__label">Pedidos (não cancelados)</div>
+                <div class="metric__value" th:text="${totalPedidos}">0</div>
+            </div>
+            <div class="metric metric--basil">
+                <div class="metric__label">Receita total</div>
+                <div class="metric__value" th:text="${#numbers.formatDecimal(receitaTotal, 1, 2)} + ' MT'">0.00 MT</div>
+            </div>
+        </div>
+
+        <div class="grid grid--2col">
+            <div class="card">
+                <h2 class="mt-0">Receita por produto</h2>
+                <canvas id="graficoProdutos" height="220"></canvas>
+            </div>
+            <div class="card">
+                <h2 class="mt-0">Vendas por hora</h2>
+                <canvas id="graficoHoras" height="220"></canvas>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const receitaPorProduto = /*[[${receitaPorProduto}]]*/ {};
+    const vendasPorHora = /*[[${vendasPorHora}]]*/ {};
+    /*]]>*/
+
+    const corFlame = '#E8542A';
+    const corBasil = '#2D6A4F';
+    const corInk = '#1A1A1A';
+
+    new Chart(document.getElementById('graficoProdutos'), {
+        type: 'bar',
+        data: {
+            labels: Object.keys(receitaPorProduto),
+            datasets: [{
+                label: 'Receita (MT)',
+                data: Object.values(receitaPorProduto),
+                backgroundColor: corFlame,
+                borderRadius: 3
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { color: corInk } },
+                y: { ticks: { color: corInk } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('graficoHoras'), {
+        type: 'line',
+        data: {
+            labels: Object.keys(vendasPorHora),
+            datasets: [{
+                label: 'Vendas (MT)',
+                data: Object.values(vendasPorHora),
+                borderColor: corBasil,
+                backgroundColor: 'rgba(45,106,79,0.12)',
+                fill: true,
+                tension: 0.25
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { color: corInk } },
+                y: { ticks: { color: corInk } }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
